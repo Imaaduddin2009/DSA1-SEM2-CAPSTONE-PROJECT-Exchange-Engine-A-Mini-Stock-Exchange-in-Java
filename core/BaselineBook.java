@@ -15,7 +15,7 @@ import java.util.List;
  * Matching: each fill repeats that scan, so a sweep of k fills costs O(n*k); cancel is O(n).
  * Because each trade takes from the current best order, no better price is ever skipped.
  */
-public final class BaselineBook {
+public final class BaselineBook implements Book {
     private final OrderArray bids = new OrderArray();
     private final OrderArray asks = new OrderArray();
 
@@ -93,6 +93,13 @@ public final class BaselineBook {
             }
         }
         return null;
+    }
+
+    /** Units left on a waiting order, or 0 when it is not in the book. Inspection only. */
+    @Override
+    public long remainingOf(int id) {
+        Order order = restingOrder(id);
+        return order == null ? 0 : order.remaining();
     }
 
     /** Every waiting order looked at by a best-price scan or a cancel lookup. */

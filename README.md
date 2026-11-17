@@ -10,6 +10,12 @@ core/            engine, milestones, tests
   OrderType.java LIMIT / MARKET
   Order.java     one order with mutable remaining quantity
   Trade.java     one completed match
+  Book.java      common engine interface: submit, cancel, best prices
+  HeapEntry.java immutable (id, price, sequence) stored in a heap
+  ArrayOrderHeap.java  hand-written binary heap with comparison/swap counters
+  OrderQueue.java      add/peek/poll contract shared by both queue implementations
+  JavaOrderQueue.java  java.util.PriorityQueue behind the same queue interface
+  HeapBook.java  fast engine: two heaps + id-indexed lazy cancellation
   Command.java   scripted engine instruction (used by the generator and replay)
   Lcg.java       deterministic random numbers + command generator
   Check.java     tiny PASS/FAIL test helper
