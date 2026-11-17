@@ -6,6 +6,8 @@ import core.tests.Step3Tests;
 import core.tests.Step4Tests;
 import core.tests.Step5Tests;
 import core.tests.Step6Tests;
+import core.tests.Step7Tests;
+import core.tests.Step8Tests;
 
 /** Entry point for the whole project; every milestone's tests hang off here. */
 public final class Main {
@@ -20,6 +22,8 @@ public final class Main {
         failed += Step4Tests.run();
         failed += Step5Tests.run();
         failed += Step6Tests.run();
+        failed += Step7Tests.run();
+        failed += Step8Tests.run();
 
         System.out.println();
         if (failed == 0) {

@@ -20,6 +20,7 @@ core/            engine, milestones, tests
   Lcg.java       deterministic random numbers + command generator
   Check.java     tiny PASS/FAIL test helper
   Main.java      runs every milestone suite
+  MeasurementHarness.java  one growth table each for M1, M3, M4 and M6
   tests/         one test class per milestone
 extensions/      placeholder for work beyond the core
 report/          written report and demo notes
