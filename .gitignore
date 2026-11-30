@@ -1,0 +1,13 @@
+# Java build output
+exchange-engine/out/
+exchange-engine/out-export/
+*.class
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Local secrets / OS files
+.streamlit/secrets.toml
+.DS_Store
+Thumbs.db
