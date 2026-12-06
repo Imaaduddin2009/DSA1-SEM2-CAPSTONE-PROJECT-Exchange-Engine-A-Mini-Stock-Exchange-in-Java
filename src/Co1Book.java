@@ -5,8 +5,6 @@ import java.util.Comparator;
 final class Co1Book {
     private final ArrayList<Order> bids = new ArrayList<Order>();
     private final ArrayList<Order> asks = new ArrayList<Order>();
-    private final TradeQueue tradeLog = new TradeQueue();
-    private final ActionStack restingStack = new ActionStack();
     private long sequence;
     private int rejectedOrders;
     private long discardedUnits;
@@ -46,9 +44,7 @@ final class Co1Book {
             long fill = Math.min(left, maker.remaining());
             int buyId = buy ? id : maker.id();
             int sellId = buy ? maker.id() : id;
-            Trade trade = new Trade(buyId, sellId, maker.price(), fill);
-            trades.add(trade);
-            tradeLog.enqueue(trade);
+            trades.add(new Trade(buyId, sellId, maker.price(), fill));
             maker.fill(fill);
             left -= fill;
             if (maker.remaining() == 0) {
@@ -62,7 +58,6 @@ final class Co1Book {
             } else {
                 ArrayList<Order> resting = buy ? bids : asks;
                 resting.add(new Order(id, buy, restingPrice, left, sequence++));
-                restingStack.push(id);
             }
         }
         return trades;
@@ -134,22 +129,31 @@ final class Co1Book {
         return false;
     }
 
-    int undoLastResting() {
-        while (!restingStack.isEmpty()) {
-            int id = restingStack.pop();
-            if (cancel(id)) {
-                return id;
-            }
+    long totalRemaining(boolean buy) {
+        ArrayList<Order> side = buy ? bids : asks;
+        return sumRemaining(side, 0);
+    }
+
+    // Recursion on an ArrayList: base case is index == size; recursive case adds
+    // this order's remaining quantity and solves the smaller sub-problem at index + 1.
+    private long sumRemaining(ArrayList<Order> orders, int index) {
+        if (index == orders.size()) {
+            return 0L;
         }
-        return -1;
+        return orders.get(index).remaining() + sumRemaining(orders, index + 1);
     }
 
-    TradeQueue tradeLog() {
-        return tradeLog;
+    int countOrders(boolean buy) {
+        ArrayList<Order> side = buy ? bids : asks;
+        return countRecursive(side, 0);
     }
 
-    ActionStack restingStack() {
-        return restingStack;
+    // Recursive traversal/count: same structure as sumRemaining, showing recursion as a way to walk a list.
+    private int countRecursive(ArrayList<Order> orders, int index) {
+        if (index == orders.size()) {
+            return 0;
+        }
+        return 1 + countRecursive(orders, index + 1);
     }
 
     Order[] snapshot(boolean buy) {

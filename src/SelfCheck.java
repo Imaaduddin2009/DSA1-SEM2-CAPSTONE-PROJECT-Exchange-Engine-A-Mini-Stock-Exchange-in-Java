@@ -19,17 +19,23 @@ public final class SelfCheck {
         Check.equal("market trade price", 101, four.get(0).price());
         Check.equal("market trade quantity", 5, four.get(0).quantity());
         Check.equal("best bid", 100, book.bestBid());
-        Check.equal("best ask before undo", 101, book.bestAsk());
+        Check.equal("best ask before cancel", 101, book.bestAsk());
         Check.equal("resting bid quantity", 6, book.remaining(1));
         Check.equal("filled ask removed", -1, book.remaining(3));
         Check.equal("bid array length", 1, book.snapshot(true).length);
-        Check.equal("ask array length before undo", 1, book.snapshot(false).length);
+        Check.equal("ask array length before cancel", 1, book.snapshot(false).length);
+        Check.equal("recursive bid total before cancel", 6, book.totalRemaining(true));
+        Check.equal("recursive ask total before cancel", 1, book.totalRemaining(false));
+        Check.equal("recursive bid count before cancel", 1, book.countOrders(true));
+        Check.equal("recursive ask count before cancel", 1, book.countOrders(false));
 
-        int undone = book.undoLastResting();
-        Check.equal("undo removed latest resting order", 2, undone);
-        Check.equal("undone order gone", -1, book.remaining(2));
-        Check.equal("best ask after undo", -1, book.bestAsk());
-        Check.equal("ask array length after undo", 0, book.snapshot(false).length);
+        boolean removed = book.cancel(2);
+        Check.that("cancel found the order", removed);
+        Check.equal("cancelled order gone", -1, book.remaining(2));
+        Check.equal("best ask after cancel", -1, book.bestAsk());
+        Check.equal("ask array length after cancel", 0, book.snapshot(false).length);
+        Check.equal("recursive ask total after cancel", 0, book.totalRemaining(false));
+        Check.equal("recursive ask count after cancel", 0, book.countOrders(false));
 
         Co1Book priority = new Co1Book();
         priority.submitLimit(10, true, 100L, 5L);
@@ -45,25 +51,9 @@ public final class SelfCheck {
         rejected.submitLimit(1, true, 0L, 5L);
         Check.equal("bad price rejected", 1, rejected.rejectedOrders());
 
-        TradeQueue queue = new TradeQueue();
-        Check.that("queue starts empty", queue.isEmpty());
-        queue.enqueue(new Trade(1, 2, 100L, 1L));
-        queue.enqueue(new Trade(3, 4, 101L, 2L));
-        Check.equal("queue size after enqueues", 2, queue.size());
-        Check.equal("queue peek keeps front", 1, queue.peek().buyId());
-        Check.equal("queue dequeue front", 1, queue.dequeue().buyId());
-        Check.equal("queue dequeue second", 3, queue.dequeue().buyId());
-        Check.that("queue empty after dequeues", queue.isEmpty());
-
-        ActionStack stack = new ActionStack();
-        Check.that("stack starts empty", stack.isEmpty());
-        stack.push(10);
-        stack.push(20);
-        Check.equal("stack size after pushes", 2, stack.size());
-        Check.equal("stack peek top", 20, stack.peek());
-        Check.equal("stack pop top", 20, stack.pop());
-        Check.equal("stack pop next", 10, stack.pop());
-        Check.equal("stack pop empty", -1, stack.pop());
+        Co1Book empty = new Co1Book();
+        Check.equal("recursive empty bid total", 0, empty.totalRemaining(true));
+        Check.equal("recursive empty ask count", 0, empty.countOrders(false));
 
         Check.report();
     }

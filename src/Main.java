@@ -9,12 +9,11 @@ public final class Main {
         printStep(3, "LIMIT 3 SELL 100 x4", book.submitLimit(3, false, 100L, 4L));
         printStep(4, "MARKET 4 BUY x5", book.submitMarket(4, true, 5L));
 
-        int undone = book.undoLastResting();
-        System.out.println("5. UNDO last resting order (stack pop)");
-        System.out.println("   removed order " + undone);
+        book.cancel(2);
+        System.out.println("5. CANCEL 2");
+        System.out.println("   removed order 2");
 
         printBook(book);
-        printTradeLog(book.tradeLog());
     }
 
     private static void printStep(int number, String command, ArrayList<Trade> trades) {
@@ -36,6 +35,10 @@ public final class Main {
         printLevels(book.snapshot(true));
         System.out.println("Asks (sell side):");
         printLevels(book.snapshot(false));
+        System.out.println("Total resting bid qty (recursive): " + book.totalRemaining(true));
+        System.out.println("Total resting ask qty (recursive): " + book.totalRemaining(false));
+        System.out.println("Bid orders counted recursively: " + book.countOrders(true));
+        System.out.println("Ask orders counted recursively: " + book.countOrders(false));
     }
 
     private static String price(long value) {
@@ -51,17 +54,6 @@ public final class Main {
             Order order = levels[i];
             System.out.println("   price " + order.price() + ", qty "
                     + order.remaining() + ", order " + order.id());
-        }
-    }
-
-    private static void printTradeLog(TradeQueue queue) {
-        System.out.println("Trade log (linked-list queue, FIFO):");
-        if (queue.isEmpty()) {
-            System.out.println("   none");
-            return;
-        }
-        while (!queue.isEmpty()) {
-            System.out.println("   " + queue.dequeue());
         }
     }
 }
