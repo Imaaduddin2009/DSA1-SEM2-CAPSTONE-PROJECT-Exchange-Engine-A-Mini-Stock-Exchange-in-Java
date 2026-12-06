@@ -9,11 +9,12 @@ public final class Main {
         printStep(3, "LIMIT 3 SELL 100 x4", book.submitLimit(3, false, 100L, 4L));
         printStep(4, "MARKET 4 BUY x5", book.submitMarket(4, true, 5L));
 
-        book.cancel(2);
-        System.out.println("5. CANCEL 2");
-        System.out.println("   removed order 2");
+        int undone = book.undoLastResting();
+        System.out.println("5. UNDO last resting order (stack pop)");
+        System.out.println("   removed order " + undone);
 
         printBook(book);
+        printTradeLog(book.tradeLog());
     }
 
     private static void printStep(int number, String command, ArrayList<Trade> trades) {
@@ -50,6 +51,17 @@ public final class Main {
             Order order = levels[i];
             System.out.println("   price " + order.price() + ", qty "
                     + order.remaining() + ", order " + order.id());
+        }
+    }
+
+    private static void printTradeLog(TradeQueue queue) {
+        System.out.println("Trade log (linked-list queue, FIFO):");
+        if (queue.isEmpty()) {
+            System.out.println("   none");
+            return;
+        }
+        while (!queue.isEmpty()) {
+            System.out.println("   " + queue.dequeue());
         }
     }
 }

@@ -5,6 +5,8 @@ import java.util.Comparator;
 final class Co1Book {
     private final ArrayList<Order> bids = new ArrayList<Order>();
     private final ArrayList<Order> asks = new ArrayList<Order>();
+    private final TradeQueue tradeLog = new TradeQueue();
+    private final ActionStack restingStack = new ActionStack();
     private long sequence;
     private int rejectedOrders;
     private long discardedUnits;
@@ -44,7 +46,9 @@ final class Co1Book {
             long fill = Math.min(left, maker.remaining());
             int buyId = buy ? id : maker.id();
             int sellId = buy ? maker.id() : id;
-            trades.add(new Trade(buyId, sellId, maker.price(), fill));
+            Trade trade = new Trade(buyId, sellId, maker.price(), fill);
+            trades.add(trade);
+            tradeLog.enqueue(trade);
             maker.fill(fill);
             left -= fill;
             if (maker.remaining() == 0) {
@@ -58,6 +62,7 @@ final class Co1Book {
             } else {
                 ArrayList<Order> resting = buy ? bids : asks;
                 resting.add(new Order(id, buy, restingPrice, left, sequence++));
+                restingStack.push(id);
             }
         }
         return trades;
@@ -127,6 +132,24 @@ final class Co1Book {
             }
         }
         return false;
+    }
+
+    int undoLastResting() {
+        while (!restingStack.isEmpty()) {
+            int id = restingStack.pop();
+            if (cancel(id)) {
+                return id;
+            }
+        }
+        return -1;
+    }
+
+    TradeQueue tradeLog() {
+        return tradeLog;
+    }
+
+    ActionStack restingStack() {
+        return restingStack;
     }
 
     Order[] snapshot(boolean buy) {

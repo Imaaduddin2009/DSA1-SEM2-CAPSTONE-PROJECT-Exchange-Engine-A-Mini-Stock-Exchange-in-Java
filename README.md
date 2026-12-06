@@ -1,22 +1,27 @@
-# CO1 Exchange Mini
+# CO1 + CO2 Exchange Mini
 
-A small Java 11 console project that uses only **arrays** and **ArrayLists**.
+A small Java 11 console project that uses **arrays, ArrayLists, a linked list, a queue,
+and a stack**.
 
-Each side of the book is stored in an `ArrayList<Order>`. Best price and time priority are
-found by a simple indexed scan. A plain `Order[]` array is made with `toArray()` for the
-final book view, then sorted with `Arrays.sort()`. No other collection is used.
+## Topics used
 
-## What is included
+### CO1
+- `ArrayList<Order>` stores the live buy and sell books.
+- A linear indexed scan finds the best bid/ask (price-time priority).
+- `toArray()` copies orders into a plain `Order[]`, then `Arrays.sort()` orders the snapshot.
 
-- `LIMIT` and `MARKET` orders
-- price-time priority by arrival order
-- best bid, best ask, trades and cancels
-- one demo run and one tiny self-check
+### CO2
+- `TradeNode` is a singly linked-list node (`value` + `next`).
+- `TradeQueue` is a FIFO queue built on that linked list (`enqueue` at tail, `dequeue` from head).
+- `ActionStack` is a LIFO stack backed by an `int[]` with `push`/`pop` and automatic array growth.
 
-## What is not included
+## How they work together
 
-No heaps, `PriorityQueue`, `HashMap`, milestone algorithms, measurement harness, LCG,
-Python or Streamlit.
+- Limit/market commands match against the opposite `ArrayList` book.
+- Every executed trade is enqueued into the linked-list `TradeQueue`.
+- Every resting limit order id is pushed onto the `ActionStack`.
+- `UNDO` pops the latest resting order id and cancels it from the book.
+- The final trade log is printed by dequeuing until the queue is empty (FIFO order).
 
 ## Run
 
@@ -26,4 +31,4 @@ From this folder:
 cmd /c run.cmd
 ```
 
-Expect a short self-check followed by the demo trade list and final book.
+Expect a short self-check followed by the demo trade list, final book, and FIFO trade log.
