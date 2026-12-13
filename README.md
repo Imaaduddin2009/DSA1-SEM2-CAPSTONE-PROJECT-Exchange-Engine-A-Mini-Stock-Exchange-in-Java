@@ -1,14 +1,26 @@
-# CO1 + Module 3 Exchange Mini
+# CO1 + Module 2 + Module 3 Exchange Mini
 
-A small Java 11 console project that uses **arrays/ArrayLists (CO1)** and a few
-**Module 3 array/string pattern** topics that fit naturally into the same order-book demo.
+A small Java 11 console project that uses **arrays/ArrayLists (CO1)**, a few
+**Module 2 recursion** topics, and a few **Module 3 array/string pattern** topics
+that fit naturally into the same order-book demo.
 
 ## CO1 topics kept
 - `ArrayList<Order>` stores the live buy and sell books.
 - A linear indexed scan finds the best bid/ask (price-time priority).
 - `toArray()` copies orders into a plain `Order[]`, then `Arrays.sort()` orders the snapshot.
 
-## Module 3 topics added (few, used in this project)
+## Module 2 topics kept
+- **Recursion base case + recursive case:** `sumRemaining(...)` and `countRecursive(...)`
+  stop when `index == orders.size()` (base case), otherwise solve the smaller sub-problem at
+  `index + 1` (recursive case).
+- **Designing a recursive solution:** each call handles one order and combines its result with
+  the answer for the rest of the list.
+- **Recursion on a structure (ArrayList traversal):** recursion walks the order list to compute
+  total resting quantity and order count.
+- **Recursion vs iteration (small contrast):** best-price selection is iterative
+  (`bestIndex`), while totals/counts are recursive, showing both styles in one project.
+
+## Module 3 topics added on top
 - **Dynamic arrays / amortised growth:** the live order book already uses `ArrayList`, so
   adding/removing orders is the project's dynamic-array storage.
 - **Brute-force baseline:** `depthRangeBrute(...)` sums a range directly in `O(n)`, giving a
@@ -23,10 +35,9 @@ A small Java 11 console project that uses **arrays/ArrayLists (CO1)** and a few
   sorted arrays (two-pointer merge), contiguous ranges (sliding window), and repeated range
   queries (prefix sums), with brute force as the starting point.
 
-## What was replaced
-- Removed the previous Module 2 recursion methods: `totalRemaining`, `sumRemaining`,
-  `countOrders`, and `countRecursive`, plus their demo/self-check output.
-- Replaced them with the Module 3 prefix-sum, sliding-window, and two-pointer methods above.
+## Changes
+- Kept all existing CO1 and Module 2 recursion methods.
+- Added only the selected Module 3 patterns listed above.
 - No unrelated features or extra data structures were added.
 
 ## Run
@@ -37,5 +48,6 @@ From this folder:
 cmd /c run.cmd
 ```
 
-Expect the self-check to pass, followed by the demo trade list, final book, and the Module 3
-pattern output (prefix sums, brute-force comparison, sliding window, and merged price ladder).
+Expect the self-check to pass, followed by the demo trade list, final book, recursive
+totals/counts, and the Module 3 pattern output (prefix sums, brute-force comparison,
+sliding window, and merged price ladder).

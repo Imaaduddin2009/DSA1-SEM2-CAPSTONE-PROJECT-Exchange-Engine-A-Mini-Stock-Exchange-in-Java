@@ -24,6 +24,10 @@ public final class SelfCheck {
         Check.equal("filled ask removed", -1, book.remaining(3));
         Check.equal("bid array length", 1, book.snapshot(true).length);
         Check.equal("ask array length before cancel", 1, book.snapshot(false).length);
+        Check.equal("recursive bid total before cancel", 6, book.totalRemaining(true));
+        Check.equal("recursive ask total before cancel", 1, book.totalRemaining(false));
+        Check.equal("recursive bid count before cancel", 1, book.countOrders(true));
+        Check.equal("recursive ask count before cancel", 1, book.countOrders(false));
 
         long[] bidPrefix = book.depthPrefix(true);
         long[] askPrefix = book.depthPrefix(false);
@@ -48,6 +52,8 @@ public final class SelfCheck {
         Check.equal("ask prefix total after cancel", 0,
                 book.depthRange(askPrefixAfter, 0, 0));
         Check.equal("max ask window after cancel", 0, book.maxQuantityWindow(false, 1));
+        Check.equal("recursive ask total after cancel", 0, book.totalRemaining(false));
+        Check.equal("recursive ask count after cancel", 0, book.countOrders(false));
 
         long[] demoLadder = book.mergedPrices();
         Check.equal("demo merged ladder length", 1, demoLadder.length);
@@ -89,6 +95,10 @@ public final class SelfCheck {
         Check.equal("merged ladder high", 102, merged[0]);
         Check.equal("merged ladder middle", 101, merged[1]);
         Check.equal("merged ladder low", 99, merged[2]);
+
+        Co1Book empty = new Co1Book();
+        Check.equal("recursive empty bid total", 0, empty.totalRemaining(true));
+        Check.equal("recursive empty ask count", 0, empty.countOrders(false));
 
         Check.report();
     }

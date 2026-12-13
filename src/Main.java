@@ -37,6 +37,10 @@ public final class Main {
         printLevels(book.snapshot(true));
         System.out.println("Asks (sell side):");
         printLevels(book.snapshot(false));
+        System.out.println("Total resting bid qty (recursive): " + book.totalRemaining(true));
+        System.out.println("Total resting ask qty (recursive): " + book.totalRemaining(false));
+        System.out.println("Bid orders counted recursively: " + book.countOrders(true));
+        System.out.println("Ask orders counted recursively: " + book.countOrders(false));
     }
 
     private static void printPatterns(Co1Book book) {

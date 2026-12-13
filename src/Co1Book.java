@@ -129,6 +129,33 @@ final class Co1Book {
         return false;
     }
 
+    long totalRemaining(boolean buy) {
+        ArrayList<Order> side = buy ? bids : asks;
+        return sumRemaining(side, 0);
+    }
+
+    // Recursion on an ArrayList: base case is index == size; recursive case adds
+    // this order's remaining quantity and solves the smaller sub-problem at index + 1.
+    private long sumRemaining(ArrayList<Order> orders, int index) {
+        if (index == orders.size()) {
+            return 0L;
+        }
+        return orders.get(index).remaining() + sumRemaining(orders, index + 1);
+    }
+
+    int countOrders(boolean buy) {
+        ArrayList<Order> side = buy ? bids : asks;
+        return countRecursive(side, 0);
+    }
+
+    // Recursive traversal/count: same structure as sumRemaining, showing recursion as a way to walk a list.
+    private int countRecursive(ArrayList<Order> orders, int index) {
+        if (index == orders.size()) {
+            return 0;
+        }
+        return 1 + countRecursive(orders, index + 1);
+    }
+
     // Prefix sums: build one cumulative array, then answer any range in O(1).
     long[] depthPrefix(boolean buy) {
         Order[] orders = snapshot(buy);
