@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.Arrays;
 
 public final class Main {
     public static void main(String[] args) {
@@ -14,6 +15,7 @@ public final class Main {
         System.out.println("   removed order 2");
 
         printBook(book);
+        printPatterns(book);
     }
 
     private static void printStep(int number, String command, ArrayList<Trade> trades) {
@@ -35,10 +37,43 @@ public final class Main {
         printLevels(book.snapshot(true));
         System.out.println("Asks (sell side):");
         printLevels(book.snapshot(false));
-        System.out.println("Total resting bid qty (recursive): " + book.totalRemaining(true));
-        System.out.println("Total resting ask qty (recursive): " + book.totalRemaining(false));
-        System.out.println("Bid orders counted recursively: " + book.countOrders(true));
-        System.out.println("Ask orders counted recursively: " + book.countOrders(false));
+    }
+
+    private static void printPatterns(Co1Book book) {
+        long[] bidPrefix = book.depthPrefix(true);
+        long[] askPrefix = book.depthPrefix(false);
+        Order[] bidOrders = book.snapshot(true);
+        Order[] askOrders = book.snapshot(false);
+        int bidEnd = bidOrders.length > 0 ? 1 : 0;
+        int askEnd = askOrders.length > 0 ? 1 : 0;
+
+        System.out.println();
+        System.out.println("Prefix sums (cumulative depth):");
+        System.out.println("   bid prefix " + Arrays.toString(bidPrefix));
+        System.out.println("   ask prefix " + Arrays.toString(askPrefix));
+        System.out.println("   first bid order qty via prefix query: "
+                + book.depthRange(bidPrefix, 0, bidEnd));
+        System.out.println("   first bid order qty via brute force: "
+                + book.depthRangeBrute(true, 0, bidEnd));
+
+        System.out.println("Sliding window:");
+        System.out.println("   max bid qty in 1 consecutive order: "
+                + book.maxQuantityWindow(true, 1));
+        System.out.println("   max ask qty in 1 consecutive order: "
+                + book.maxQuantityWindow(false, 1));
+
+        System.out.println("Two-pointer merged price ladder (high to low):");
+        printPrices(book.mergedPrices());
+    }
+
+    private static void printPrices(long[] prices) {
+        if (prices.length == 0) {
+            System.out.println("   none");
+            return;
+        }
+        for (int i = 0; i < prices.length; i++) {
+            System.out.println("   " + prices[i]);
+        }
     }
 
     private static String price(long value) {
