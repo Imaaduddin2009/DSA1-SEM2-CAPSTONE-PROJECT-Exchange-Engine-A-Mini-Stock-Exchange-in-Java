@@ -46,3 +46,22 @@ cmd /c run.cmd
 Expect the self-check to pass, followed by the demo trade list, final book, recursive
 totals/counts, and the Module 3 pattern output (prefix sums, brute-force comparison,
 sliding window, and merged price ladder).
+
+## Menu mode (user input)
+
+`MenuApp` is a numbered menu: pick an option, then answer the questions it asks.
+
+```bat
+cmd /c run-menu.cmd
+```
+
+| Option | Action |
+|---|---|
+| 1 / 2 | Place a buy / sell limit order (asks price, then quantity) |
+| 3 | Market buy or sell (asks b/s, then quantity) |
+| 4 | Cancel an order by its id |
+| 5 | View the order book (asks on top, bids below, with the spread) |
+| 6 | Trade history |
+| 0 | Exit |
+
+At any question, type `b` to go back. Order ids are assigned automatically.
