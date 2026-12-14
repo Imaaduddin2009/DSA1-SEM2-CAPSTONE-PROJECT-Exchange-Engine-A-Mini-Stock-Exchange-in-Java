@@ -35,11 +35,6 @@ that fit naturally into the same order-book demo.
   sorted arrays (two-pointer merge), contiguous ranges (sliding window), and repeated range
   queries (prefix sums), with brute force as the starting point.
 
-## Changes
-- Kept all existing CO1 and Module 2 recursion methods.
-- Added only the selected Module 3 patterns listed above.
-- No unrelated features or extra data structures were added.
-
 ## Run
 
 From this folder:
